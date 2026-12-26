@@ -4,3 +4,5 @@ captures/
 report.json
 dataset/
 models/
+analysis_history.db
+analysis_history.db-*
