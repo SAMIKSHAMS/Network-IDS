@@ -2,3 +2,5 @@ venv/
 __pycache__/
 captures/
 report.json
+dataset/
+models/

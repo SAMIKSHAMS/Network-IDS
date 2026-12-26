@@ -1,6 +1,6 @@
 from scapy.all import rdpcap, IP, TCP, UDP, ICMP
 
-packets = rdpcap("captures/sample.pcap")
+packets = rdpcap("captures/test.pcap")
 
 protocols = {
     "TCP": 0,
