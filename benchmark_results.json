@@ -1,0 +1,14 @@
+[
+    {
+        "capture": "test.pcap",
+        "total_packets": 265,
+        "median_time_seconds": 0.0366,
+        "packets_per_second": 7235.79
+    },
+    {
+        "capture": "sample.pcap",
+        "total_packets": 15274,
+        "median_time_seconds": 6.0926,
+        "packets_per_second": 2506.99
+    }
+]

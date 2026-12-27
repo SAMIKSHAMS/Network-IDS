@@ -6,6 +6,12 @@ from datetime import datetime, timezone
 
 import pandas as pd
 
+from pathlib import Path
+
+MAX_PCAP_SIZE = 50 * 1024 * 1024
+MAX_PACKETS = 250000
+MAX_CSV_ROWS = 25000
+
 from ml_predictor import predict_flows
 
 

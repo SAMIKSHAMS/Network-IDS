@@ -1,0 +1,23 @@
+{
+    "test_samples": 703198,
+    "features": 8,
+    "accuracy": 0.5820224175836678,
+    "balanced_accuracy": 0.4940143787328446,
+    "precision": 0.017194744976816074,
+    "recall": 0.0003080405505965257,
+    "f1_score": 0.000605238372112792,
+    "false_alarm_rate": 0.012279283084907368,
+    "majority_baseline": 0.5891299463309054,
+    "confusion_matrix": {
+        "TN": 409188,
+        "FP": 5087,
+        "FN": 288834,
+        "TP": 89
+    },
+    "category_accuracy": {
+        "BENIGN": 98.77207169150927,
+        "Bot": 0.0,
+        "DDoS": 0.0,
+        "PortScan": 0.05599949663373813
+    }
+}
