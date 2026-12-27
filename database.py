@@ -2,8 +2,9 @@ import sqlite3
 import pandas as pd
 
 from contextlib import closing
+from pathlib import Path
 
-DB_NAME = "analysis_history.db"
+DB_NAME = str(Path(__file__).resolve().parent / "analysis_history.db")
 
 
 def init_db():

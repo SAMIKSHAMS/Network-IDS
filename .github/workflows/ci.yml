@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # Job names are used as required status checks on main; keep them stable.
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.13"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Check Python syntax
+        run: python -m compileall -q -x venv .
+
+      # Synthetic traffic only (RFC 5737 addresses, locally administered
+      # MACs). The CICIDS2017 dataset and trained models are not needed.
+      - name: Generate synthetic test capture
+        run: python generate_test.py
+
+      - name: Run unit and dashboard tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Smoke-test command-line tools
+        shell: bash
+        run: |
+          python analyzer.py
+          python detector.py --output "$RUNNER_TEMP/report.json"
+          python flow_analyzer.py
+          python pcap_flows.py
+          python benchmark.py captures/test.pcap --runs 1 --output "$RUNNER_TEMP/benchmark.json"

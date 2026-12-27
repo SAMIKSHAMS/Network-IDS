@@ -2,11 +2,29 @@ import pandas as pd
 import numpy as np
 import joblib
 
+from pathlib import Path
+
+
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "models" / "ids_model_v2.joblib"
+
+
+def load_model(path=MODEL_PATH):
+
+    try:
+        return joblib.load(path)
+
+    except FileNotFoundError:
+        raise FileNotFoundError(
+            f"Trained model not found at {path}. "
+            "Download CICIDS2017 and run the ML pipeline in ml/ "
+            "(see README) to create it."
+        ) from None
+
+
 def predict_flows(data):
 
-    model = joblib.load(
-        "models/ids_model_v2.joblib"
-    )
+    model = load_model()
 
     features = list(model.feature_names_in_)
 

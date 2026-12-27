@@ -1,6 +1,12 @@
+"""Evaluate the eight-feature model on the held-out Friday traffic.
+
+Run from the repository root after ml/train_v2.py.
+"""
+
 import pandas as pd
 import joblib
 import json
+import os
 
 from sklearn.metrics import (
     accuracy_score,
@@ -65,7 +71,9 @@ report = {
 
 print(json.dumps(report, indent=4))
 
-with open("evaluation_v2.json", "w") as file:
+os.makedirs("results", exist_ok=True)
+
+with open("results/evaluation_v2.json", "w") as file:
 
     json.dump(report, file, indent=4)
 

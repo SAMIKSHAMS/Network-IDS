@@ -1,11 +1,20 @@
+"""Extract bidirectional TCP/UDP flows with the three baseline ML features.
+
+Experimental: these features approximate, but have not been validated
+against, the CICFlowMeter features the models were trained on.
+"""
+
+import argparse
+
 from scapy.all import PcapReader, IP, TCP, UDP
 import pandas as pd
+
 
 def extract_flows(filename):
 
     flows = {}
 
-    with PcapReader(filename) as packets:
+    with PcapReader(str(filename)) as packets:
 
         for packet in packets:
 
@@ -75,7 +84,18 @@ def extract_flows(filename):
 
 if __name__ == "__main__":
 
-    data = extract_flows("captures/sample.pcap")
+    parser = argparse.ArgumentParser(
+        description="Extract bidirectional flows from a PCAP file."
+    )
+    parser.add_argument(
+        "capture",
+        nargs="?",
+        default="captures/test.pcap",
+        help="capture to analyze (default: captures/test.pcap)"
+    )
+    args = parser.parse_args()
+
+    data = extract_flows(args.capture)
 
     print("Total bidirectional flows:", len(data))
     print(data.head())

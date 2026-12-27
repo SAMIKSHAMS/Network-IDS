@@ -1,0 +1,23 @@
+version: 2
+
+updates:
+  # requirements.txt pins every package, so group routine version updates
+  # into one weekly pull request. Security updates are still raised
+  # individually as soon as an advisory is published.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      python-dependencies:
+        applies-to: version-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]

@@ -1,3 +1,8 @@
+"""Train three- and eight-feature models; select one on Thursday validation.
+
+Run from the repository root.
+"""
+
 import pandas as pd
 import joblib
 import os

@@ -1,3 +1,8 @@
+"""Build the three-feature baseline dataset (v0.2.0).
+
+Run from the repository root.
+"""
+
 import pandas as pd
 
 df = pd.read_csv("dataset/cleaned_data.csv")

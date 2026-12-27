@@ -1,3 +1,8 @@
+"""Build the eight-feature dataset used by the dashboard model.
+
+Run from the repository root.
+"""
+
 import pandas as pd
 
 df = pd.read_csv("dataset/cleaned_data.csv")

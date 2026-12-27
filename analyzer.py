@@ -1,52 +1,38 @@
-from scapy.all import rdpcap, IP, TCP, UDP, ICMP
+"""Print protocol statistics and top source IPs for a capture."""
 
-packets = rdpcap("captures/test.pcap")
+import argparse
 
-protocols = {
-    "TCP": 0,
-    "UDP": 0,
-    "ICMP": 0,
-    "Other": 0
-}
+from ids_engine import analyze_pcap
 
-ip_count = {}
-total_bytes = 0
 
-for packet in packets:
+def main():
 
-    total_bytes += len(packet)
+    parser = argparse.ArgumentParser(
+        description="Print traffic statistics for a PCAP file."
+    )
+    parser.add_argument(
+        "capture",
+        nargs="?",
+        default="captures/test.pcap",
+        help="capture to analyze (default: captures/test.pcap)"
+    )
+    args = parser.parse_args()
 
-    if TCP in packet:
-        protocols["TCP"] += 1
+    report = analyze_pcap(args.capture)
 
-    elif UDP in packet:
-        protocols["UDP"] += 1
+    print("Total packets:", report["total_packets"])
+    print("Total bytes:", report["total_bytes"])
 
-    elif ICMP in packet:
-        protocols["ICMP"] += 1
+    print("\nProtocol Statistics:")
 
-    else:
-        protocols["Other"] += 1
+    for protocol in ["TCP", "UDP", "ICMP", "Other"]:
+        print(protocol, ":", report["protocols"].get(protocol, 0))
 
-    if IP in packet:
-        src = packet[IP].src
-        ip_count[src] = ip_count.get(src, 0) + 1
+    print("\nTop 5 Source IP Addresses:")
 
-print("Total packets:", len(packets))
-print("Total bytes:", total_bytes)
+    for ip, count in report["top_source_ips"].items():
+        print(ip, ":", count)
 
-print("\nProtocol Statistics:")
 
-for protocol, count in protocols.items():
-    print(protocol, ":", count)
-
-print("\nTop 5 Source IP Addresses:")
-
-top_ips = sorted(
-    ip_count.items(),
-    key=lambda item: item[1],
-    reverse=True
-)[:5]
-
-for ip, count in top_ips:
-    print(ip, ":", count)
+if __name__ == "__main__":
+    main()
