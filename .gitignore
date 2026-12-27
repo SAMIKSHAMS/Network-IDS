@@ -1,8 +1,50 @@
-venv/
+# Python
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Network captures (may contain private traffic)
 captures/
-report.json
+*.pcap
+*.pcapng
+*.cap
+
+# Datasets and generated data
 dataset/
+*.csv
+
+# Trained models
 models/
+*.joblib
+*.pkl
+
+# Local analysis history and generated reports
 analysis_history.db
 analysis_history.db-*
+*.db
+*.sqlite
+*.sqlite3
+report.json
+security_report*.json
+ml_predictions*.csv
+
+# Secrets and credentials
+.env
+.env.*
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
