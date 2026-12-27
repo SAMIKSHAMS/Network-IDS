@@ -1,21 +1,22 @@
 from scapy.all import PcapReader, IP, TCP, UDP, ICMP
-
 from collections import Counter, defaultdict
-
 from datetime import datetime, timezone
+from pathlib import Path
 
 import pandas as pd
 
-from pathlib import Path
+from ml_predictor import predict_flows
+
 
 MAX_PCAP_SIZE = 50 * 1024 * 1024
 MAX_PACKETS = 250000
 MAX_CSV_ROWS = 25000
 
-from ml_predictor import predict_flows
-
 
 def analyze_pcap(filename):
+
+    if Path(filename).stat().st_size > MAX_PCAP_SIZE:
+        raise ValueError("PCAP exceeds the 50 MiB limit")
 
     protocols = Counter()
     port_attempts = defaultdict(set)
@@ -32,14 +33,21 @@ def analyze_pcap(filename):
         for packet in packets:
 
             total_packets += 1
+
+            if total_packets > MAX_PACKETS:
+                raise ValueError("Packet processing limit exceeded")
+
             total_bytes += len(packet)
 
             if TCP in packet:
                 protocols["TCP"] += 1
+
             elif UDP in packet:
                 protocols["UDP"] += 1
+
             elif ICMP in packet:
                 protocols["ICMP"] += 1
+
             else:
                 protocols["Other"] += 1
 
@@ -76,23 +84,47 @@ def analyze_pcap(filename):
             "threshold": threshold
         })
 
+    # Port scan detection
+
     for key, ports in port_attempts.items():
 
         if len(ports) >= 20:
-            add_alert(key, "Possible Port Scan",
-                      "Medium", len(ports), 20)
+
+            add_alert(
+                key,
+                "Possible Port Scan",
+                "Medium",
+                len(ports),
+                20
+            )
+
+    # SYN burst detection
 
     for key, count in syn_count.items():
 
         if count >= 100:
-            add_alert(key, "Unusual SYN Burst",
-                      "High", count, 100)
+
+            add_alert(
+                key,
+                "Unusual SYN Burst",
+                "High",
+                count,
+                100
+            )
+
+    # ICMP burst detection
 
     for key, count in icmp_count.items():
 
         if count >= 100:
-            add_alert(key, "Unusual ICMP Burst",
-                      "Medium", count, 100)
+
+            add_alert(
+                key,
+                "Unusual ICMP Burst",
+                "Medium",
+                count,
+                100
+            )
 
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -105,12 +137,25 @@ def analyze_pcap(filename):
     }
 
 
+# Machine learning analysis
+
 def analyze_flow_csv(filename):
 
-    data = pd.read_csv(filename)
+    data = pd.read_csv(
+        filename,
+        nrows=MAX_CSV_ROWS + 1
+    )
+
+    if data.empty:
+        raise ValueError("CSV file contains no records")
+
+    if len(data) > MAX_CSV_ROWS:
+        raise ValueError("CSV exceeds the 25,000-row limit")
 
     return predict_flows(data)
 
+
+# Standalone testing
 
 if __name__ == "__main__":
 
