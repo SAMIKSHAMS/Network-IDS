@@ -1,3 +1,8 @@
+"""Classify one hand-written flow with the baseline model.
+
+Run from the repository root.
+"""
+
 import joblib
 import pandas as pd
 

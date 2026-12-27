@@ -1,3 +1,8 @@
+"""Merge and clean the raw CICIDS2017 MachineLearningCVE CSV files.
+
+Run from the repository root.
+"""
+
 import pandas as pd
 import numpy as np
 from pathlib import Path

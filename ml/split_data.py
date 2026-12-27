@@ -1,3 +1,8 @@
+"""Split the baseline dataset by capture day (Friday is held out).
+
+Run from the repository root.
+"""
+
 import pandas as pd
 
 df = pd.read_csv("dataset/selected_data.csv")

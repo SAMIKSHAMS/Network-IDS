@@ -1,3 +1,8 @@
+"""Inspect one raw CICIDS2017 CSV file.
+
+Run from the repository root.
+"""
+
 import pandas as pd
 
 df = pd.read_csv(

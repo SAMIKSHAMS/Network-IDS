@@ -1,6 +1,30 @@
-import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
+"""Train and evaluate the three-feature baseline model (v0.2.0).
+
+Run from the repository root after ml/preprocess.py, ml/features.py and
+ml/split_data.py.
+"""
+
+import os
 import time
+
+import joblib
+import matplotlib
+
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    confusion_matrix,
+    classification_report
+)
 
 train = pd.read_csv("dataset/train.csv")
 
@@ -47,15 +71,6 @@ for feature, importance in zip(
 ):
     print(feature, ":", round(importance, 4))
 
-    from sklearn.metrics import (
-    accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
-    confusion_matrix,
-    classification_report
-)
-
 test = pd.read_csv("dataset/test.csv")
 
 X_test = test[features]
@@ -82,9 +97,6 @@ print(classification_report(
     zero_division=0
 ))
 
-import matplotlib.pyplot as plt
-import seaborn as sns
-
 cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
 
 sns.heatmap(
@@ -101,11 +113,11 @@ plt.ylabel("Actual")
 plt.title("Network IDS - Confusion Matrix")
 
 plt.tight_layout()
-plt.savefig("confusion_matrix.png", dpi=200)
-plt.show()
 
-import joblib
-import os
+os.makedirs("results", exist_ok=True)
+
+plt.savefig("results/confusion_matrix_v1_baseline.png", dpi=200)
+plt.close()
 
 os.makedirs("models", exist_ok=True)
 

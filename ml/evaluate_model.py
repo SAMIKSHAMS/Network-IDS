@@ -1,3 +1,8 @@
+"""Per-category accuracy of the three-feature baseline model.
+
+Run from the repository root.
+"""
+
 import pandas as pd
 import joblib
 
