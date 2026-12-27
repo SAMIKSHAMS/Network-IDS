@@ -1,47 +1,76 @@
-from scapy.all import rdpcap, IP, TCP, UDP
+"""Summarize unidirectional TCP/UDP flows (5-tuples) in a capture."""
 
-packets = rdpcap("captures/sample.pcap")
+import argparse
 
-flows = {}
+from scapy.all import PcapReader, IP, TCP, UDP
 
-for packet in packets:
 
-    if IP not in packet:
-        continue
+def extract_flows(filename):
 
-    src = packet[IP].src
-    dst = packet[IP].dst
+    flows = {}
 
-    if TCP in packet:
-        protocol = "TCP"
-        sport = packet[TCP].sport
-        dport = packet[TCP].dport
+    with PcapReader(str(filename)) as packets:
 
-    elif UDP in packet:
-        protocol = "UDP"
-        sport = packet[UDP].sport
-        dport = packet[UDP].dport
+        for packet in packets:
 
-    else:
-        continue
+            if IP not in packet:
+                continue
 
-    flow = (src, dst, sport, dport, protocol)
+            src = packet[IP].src
+            dst = packet[IP].dst
 
-    if flow not in flows:
-        flows[flow] = {
-            "packets": 0,
-            "bytes": 0
-        }
+            if TCP in packet:
+                protocol = "TCP"
+                sport = packet[TCP].sport
+                dport = packet[TCP].dport
 
-    flows[flow]["packets"] += 1
-    flows[flow]["bytes"] += len(packet)
+            elif UDP in packet:
+                protocol = "UDP"
+                sport = packet[UDP].sport
+                dport = packet[UDP].dport
 
-print("Total unique flows:", len(flows))
+            else:
+                continue
 
-print("\nFirst 5 flows:")
+            flow = (src, dst, sport, dport, protocol)
 
-for flow, data in list(flows.items())[:5]:
-    print("Flow:", flow)
-    print("Packets:", data["packets"])
-    print("Bytes:", data["bytes"])
-    print("--------------------")
+            if flow not in flows:
+                flows[flow] = {
+                    "packets": 0,
+                    "bytes": 0
+                }
+
+            flows[flow]["packets"] += 1
+            flows[flow]["bytes"] += len(packet)
+
+    return flows
+
+
+def main():
+
+    parser = argparse.ArgumentParser(
+        description="List unidirectional flows in a PCAP file."
+    )
+    parser.add_argument(
+        "capture",
+        nargs="?",
+        default="captures/test.pcap",
+        help="capture to analyze (default: captures/test.pcap)"
+    )
+    args = parser.parse_args()
+
+    flows = extract_flows(args.capture)
+
+    print("Total unique flows:", len(flows))
+
+    print("\nFirst 5 flows:")
+
+    for flow, data in list(flows.items())[:5]:
+        print("Flow:", flow)
+        print("Packets:", data["packets"])
+        print("Bytes:", data["bytes"])
+        print("--------------------")
+
+
+if __name__ == "__main__":
+    main()
