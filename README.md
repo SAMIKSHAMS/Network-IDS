@@ -1,6 +1,7 @@
 # Network Intrusion Detection System
 
-[![Tests](https://github.com/SAMIKSHAMS/Network-IDS/actions/workflows/tests.yml/badge.svg)](https://github.com/SAMIKSHAMS/Network-IDS/actions/workflows/tests.yml)
+[![CI](https://github.com/SAMIKSHAMS/Network-IDS/actions/workflows/ci.yml/badge.svg)](https://github.com/SAMIKSHAMS/Network-IDS/actions/workflows/ci.yml)
+![Python 3.13](https://img.shields.io/badge/python-3.13-blue)
 
 An offline network intrusion detection prototype in Python. It parses
 packet captures with Scapy, flags suspicious patterns with transparent
@@ -13,7 +14,7 @@ are.
 > must not be used as a real security control. See
 > [Limitations](#limitations).
 
-![PCAP analysis dashboard](screenshots/pcap-analysis-overview.png)
+![Network traffic analysis of the synthetic demo capture](screenshots/network-traffic-analysis.png)
 
 ## Contents
 
@@ -62,7 +63,8 @@ uses it to study two detection approaches:
   format and feature values.
 - Command-line tools for analysis, detection, flow extraction and
   benchmarking.
-- 44 automated tests, run by GitHub Actions on Ubuntu and Windows.
+- 44 automated tests and a syntax check, run by GitHub Actions on Ubuntu
+  and Windows.
 
 ## Technology stack
 
@@ -141,10 +143,13 @@ Network-IDS/
 ├── results/                Recorded evaluation and benchmark results
 ├── screenshots/            Dashboard screenshots used in this README
 ├── tests/                  Unit and dashboard tests
-├── .github/workflows/      Continuous integration
+├── .github/
+│   ├── workflows/ci.yml    Continuous integration
+│   └── dependabot.yml      Dependency update configuration
 ├── .streamlit/config.toml  Theme, localhost binding and upload limit
 ├── requirements.txt        Pinned dependencies
 ├── CHANGELOG.md
+├── CONTRIBUTING.md
 └── SECURITY.md
 ```
 
@@ -238,7 +243,12 @@ python -c "import pandas as pd; d = pd.read_csv('dataset/selected_data_v2.csv');
 
 All screenshots were captured from the running application. They use the
 synthetic demo capture, a second synthetic capture of ordinary-looking
-DNS/HTTPS/ping traffic, and public CICIDS2017 flow features.
+DNS/HTTPS/ping traffic, and public CICIDS2017 flow features. The network
+traffic analysis view is shown at the top of this page.
+
+**Main dashboard.** Upload a capture or run the built-in synthetic demo.
+
+![Main dashboard](screenshots/main-dashboard.png)
 
 **Protocol and source IP visualization.** The synthetic demo contains
 TCP and ICMP traffic from three documentation-range hosts.
@@ -261,6 +271,11 @@ ground truth. This matches the evaluation results below.
 **Analysis history.** Previous analyses stored in SQLite.
 
 ![Analysis history](screenshots/analysis-history.png)
+
+**About Project.** Capabilities and limitations, shown inside the
+application.
+
+![About Project page](screenshots/about-project.png)
 
 ## Detection mechanisms
 
@@ -378,12 +393,21 @@ offline triage of small and medium captures, not line-rate monitoring.
 ## Testing
 
 ```bash
-python -m unittest discover -s tests -v
+python -m compileall -q -x venv .          # syntax check
+python -m unittest discover -s tests -v    # 44 tests
 ```
 
 The suite has **44 tests**: the 18 original tests plus 26 added in this
-release. All pass on Windows with Python 3.13, and GitHub Actions runs them
-on Ubuntu and Windows for every push and pull request.
+release. They pass locally on Windows with Python 3.13 and in CI.
+[GitHub Actions](.github/workflows/ci.yml) runs on Ubuntu and Windows for
+every pull request to `main` and every push to `main`. The workflow:
+
+1. Checks syntax.
+2. Generates the synthetic capture.
+3. Runs the tests.
+4. Smoke-tests every command-line tool.
+
+The pull-request checks must pass before a change can be merged.
 
 | Module | Covers |
 |---|---|
@@ -448,4 +472,6 @@ New Brunswick: <https://www.unb.ca/cic/datasets/ids-2017.html>
 
 The dataset is not redistributed in this repository.
 
-Release history: [CHANGELOG.md](CHANGELOG.md).
+Release history: [CHANGELOG.md](CHANGELOG.md). How to contribute:
+[CONTRIBUTING.md](CONTRIBUTING.md). Security policy:
+[SECURITY.md](SECURITY.md).

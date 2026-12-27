@@ -43,13 +43,19 @@ All notable changes to this project are documented here. The format follows
 - 26 new tests (44 in total): input limits, PCAPNG input, alert details,
   time windows, ML prediction output, bidirectional flow extraction and
   headless dashboard tests with Streamlit `AppTest`.
-- GitHub Actions workflow that runs the tests on Ubuntu and Windows and
-  smoke-tests the command-line tools.
-- Dashboard screenshots captured from the running application with
-  synthetic and public data.
+- GitHub Actions CI (`ci.yml`) for pull requests to `main` and pushes to
+  `main`, on Ubuntu and Windows. It checks syntax, generates the synthetic
+  capture, runs the tests and smoke-tests the command-line tools. It needs
+  neither the CICIDS2017 dataset nor a trained model.
+- Dependabot configuration for grouped weekly pip and GitHub Actions
+  updates.
+- Seven dashboard screenshots: main dashboard, traffic analysis, protocol
+  distribution, alerts, ML analysis, history and About page. They were
+  captured from the running application with synthetic and public data and
+  palette-optimized to 340 KB in total.
 - Rewritten README with architecture, methodology, verified results and
-  limitations; `SECURITY.md`; this changelog; a stricter `.gitignore` and
-  `.gitattributes`.
+  limitations; `SECURITY.md`; `CONTRIBUTING.md`; this changelog; a stricter
+  `.gitignore` and `.gitattributes`.
 
 ## [1.0.0] - 2026-12-27
 
