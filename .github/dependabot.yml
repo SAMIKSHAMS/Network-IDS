@@ -9,6 +9,12 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # streamlit 1.69.0 requires pyarrow<27, so pyarrow 27 cannot be
+      # installed alongside it. Remove this entry once the pinned
+      # Streamlit release accepts pyarrow 27.
+      - dependency-name: pyarrow
+        versions: [">=27"]
     groups:
       python-dependencies:
         applies-to: version-updates
