@@ -1,45 +1,78 @@
+"""Generate the synthetic demo capture used by the dashboard and tests.
+
+All addresses come from 192.0.2.0/24 (TEST-NET-1, RFC 5737), a range
+reserved for documentation, so the capture contains no real traffic.
+Fixed, locally administered MAC addresses keep the host's real MAC out
+of the file and avoid ARP lookups while the packets are built.
+"""
+
+from pathlib import Path
+
 from scapy.all import Ether, IP, TCP, ICMP, wrpcap
 
-packets = []
 
-# Test 1: Possible port scan
+BASE_DIR = Path(__file__).resolve().parent
+DEFAULT_CAPTURE = BASE_DIR / "captures" / "test.pcap"
 
-for port in range(1000, 1025):
-    packet = Ether() / IP(
-        src="192.0.2.10",
-        dst="192.0.2.20"
-    ) / TCP(dport=port, flags="S")
+SRC_MAC = "02:00:00:00:00:01"
+DST_MAC = "02:00:00:00:00:02"
 
-    packet.time = 1000
-    packets.append(packet)
 
-# Test 2: SYN burst
+def build_test_packets():
 
-for i in range(120):
-    packet = Ether() / IP(
-        src="192.0.2.11",
-        dst="192.0.2.20"
-    ) / TCP(dport=80, flags="S")
+    packets = []
 
-    packet.time = 1000
-    packets.append(packet)
+    # Test 1: Possible port scan
 
-# Test 3: ICMP burst
+    for port in range(1000, 1025):
+        packet = Ether(src=SRC_MAC, dst=DST_MAC) / IP(
+            src="192.0.2.10",
+            dst="192.0.2.20"
+        ) / TCP(dport=port, flags="S")
 
-for i in range(120):
-    packet = Ether() / IP(
-        src="192.0.2.12",
-        dst="192.0.2.20"
-    ) / ICMP(type=8)
+        packet.time = 1000
+        packets.append(packet)
 
-    packet.time = 1000
-    packets.append(packet)
+    # Test 2: SYN burst
 
-import os
+    for i in range(120):
+        packet = Ether(src=SRC_MAC, dst=DST_MAC) / IP(
+            src="192.0.2.11",
+            dst="192.0.2.20"
+        ) / TCP(dport=80, flags="S")
 
-os.makedirs("captures", exist_ok=True)
+        packet.time = 1000
+        packets.append(packet)
 
-wrpcap("captures/test.pcap", packets)
+    # Test 3: ICMP burst
 
-print("Test PCAP generated")
-print("Total test packets:", len(packets))
+    for i in range(120):
+        packet = Ether(src=SRC_MAC, dst=DST_MAC) / IP(
+            src="192.0.2.12",
+            dst="192.0.2.20"
+        ) / ICMP(type=8)
+
+        packet.time = 1000
+        packets.append(packet)
+
+    return packets
+
+
+def create_test_capture(path=DEFAULT_CAPTURE):
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    packets = build_test_packets()
+
+    wrpcap(str(path), packets)
+
+    return len(packets)
+
+
+if __name__ == "__main__":
+
+    total = create_test_capture()
+
+    print("Test PCAP generated")
+    print("Total test packets:", total)

@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 from ids_engine import analyze_pcap, analyze_flow_csv
 from database import save_report, get_history
+from generate_test import DEFAULT_CAPTURE, create_test_capture
+from ml_predictor import MODEL_PATH
 
 
 st.set_page_config(
@@ -57,11 +59,15 @@ if mode == "PCAP Analysis":
 
                 if run_demo:
 
-                    filename = "test.pcap"
+                    filename = DEFAULT_CAPTURE.name
 
-                    report = analyze_pcap(
-                        "captures/test.pcap"
-                    )
+                    # The synthetic capture is not committed to Git,
+                    # so create it on first use.
+
+                    if not DEFAULT_CAPTURE.exists():
+                        create_test_capture(DEFAULT_CAPTURE)
+
+                    report = analyze_pcap(DEFAULT_CAPTURE)
 
                 else:
 
@@ -80,11 +86,9 @@ if mode == "PCAP Analysis":
                 st.session_state["report"] = report
                 st.session_state["capture_name"] = filename
 
-        except FileNotFoundError:
+        except FileNotFoundError as error:
 
-            st.error(
-                "Required file missing. Run generate_test.py for the demo."
-            )
+            st.error(f"Required file missing: {error}")
 
         except Exception as error:
 
@@ -119,14 +123,22 @@ if mode == "PCAP Analysis":
             st.subheader("Protocol Distribution")
 
             if report["protocols"]:
-                st.bar_chart(pd.Series(report["protocols"]))
+                st.bar_chart(
+                    pd.Series(report["protocols"]),
+                    alt="Packet count for each transport protocol "
+                        "in the analyzed capture"
+                )
 
         with right:
 
             st.subheader("Top Source IP Addresses")
 
             if report["top_source_ips"]:
-                st.bar_chart(pd.Series(report["top_source_ips"]))
+                st.bar_chart(
+                    pd.Series(report["top_source_ips"]),
+                    alt="Packet count for the five most active "
+                        "source IP addresses"
+                )
 
         st.subheader("Security Alerts")
 
@@ -144,7 +156,12 @@ if mode == "PCAP Analysis":
                     alerts["severity"] == severity
                 ]
 
-            st.dataframe(alerts)
+            st.dataframe(
+                alerts,
+                hide_index=True,
+                alt="Triggered detection rules with source, destination, "
+                    "observed count and threshold"
+            )
 
         else:
 
@@ -168,6 +185,16 @@ elif mode == "Machine Learning":
         "Experimental classifier with poor attack recall. "
         "Predictions are not confirmed security incidents."
     )
+
+    if not MODEL_PATH.exists():
+
+        st.info(
+            "No trained model was found at models/ids_model_v2.joblib. "
+            "Model files are not stored in Git. Download CICIDS2017 and "
+            "run the training pipeline in ml/ (see README) to enable "
+            "this page.",
+            title="Model not available"
+        )
 
     uploaded = st.file_uploader(
         "Upload compatible flow CSV",
@@ -205,10 +232,19 @@ elif mode == "Machine Learning":
         c3.metric("Predicted Attacks", attacks)
 
         st.bar_chart(
-            results["classification"].value_counts()
+            results["classification"].value_counts(),
+            alt="Number of flows the experimental model classified "
+                "as benign or possible attack"
         )
 
-        st.dataframe(results.head(200))
+        st.caption("Showing the first 200 classified flows.")
+
+        st.dataframe(
+            results.head(200),
+            hide_index=True,
+            alt="Uploaded flow features with the model prediction "
+                "and attack score for each flow"
+        )
 
         st.download_button(
             "Download Predictions",
@@ -234,7 +270,12 @@ elif mode == "Analysis History":
 
         st.metric("Completed Analyses", len(history))
 
-        st.dataframe(history)
+        st.dataframe(
+            history,
+            hide_index=True,
+            alt="Previously analyzed captures with packet, byte "
+                "and alert totals"
+        )
 
 
 # ABOUT PROJECT
