@@ -1,4 +1,5 @@
 import io
+import struct
 import unittest
 import tempfile
 
@@ -206,6 +207,22 @@ class TestPcapValidation(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "50 MiB"):
                 analyze_pcap(path)
 
+    def test_valid_capture_without_packets(self):
+
+        path = self.path / "header_only.pcap"
+        # Little-endian PCAP global header, Ethernet link type, no records.
+        path.write_bytes(struct.pack("<IHHIIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1))
+
+        report = analyze_pcap(path)
+
+        self.assertEqual(report["total_packets"], 0)
+        self.assertEqual(report["total_bytes"], 0)
+        self.assertEqual(report["total_alerts"], 0)
+        self.assertEqual(report["protocols"], {})
+        self.assertEqual(report["top_source_ips"], {})
+        self.assertEqual(report["alerts"], [])
+        path.unlink()
+
     def test_packet_limit(self):
 
         path = self.path / "test.pcap"
@@ -219,6 +236,19 @@ class TestPcapValidation(unittest.TestCase):
 
 
 class TestCsvValidation(unittest.TestCase):
+
+    def test_malformed_csv_does_not_call_predictor(self):
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "malformed.csv"
+            path.write_text('flow_duration,total_packets\n"unterminated,1\n')
+
+            with patch("ids_engine.predict_flows") as predictor:
+                with self.assertRaisesRegex(ValueError, "CSV file could not be parsed"):
+                    analyze_flow_csv(path)
+                predictor.assert_not_called()
+
+            path.unlink()
 
     def test_empty_csv(self):
 

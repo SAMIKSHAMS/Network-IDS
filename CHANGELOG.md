@@ -38,6 +38,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Analysis API docstrings covering report fields, flow units, empty captures
+  and validation errors; regression tests for valid captures without packets
+  and malformed CSV files rejected before model prediction.
 - Clear validation errors for non-capture files and for empty or malformed
   CSV files.
 - 26 new tests (44 in total): input limits, PCAPNG input, alert details,
