@@ -11,6 +11,14 @@ import pandas as pd
 
 
 def extract_flows(filename):
+    """Return bidirectional IPv4 TCP/UDP flow features from a capture path.
+
+    Opposite directions share a flow keyed by endpoints and protocol.
+    Duration is in microseconds; minor_direction_packets is the smaller
+    directional count. Non-IPv4 and non-TCP/UDP packets are ignored. If no
+    eligible packets exist, return an empty DataFrame with no columns.
+    File access and capture parsing errors propagate from Scapy.
+    """
 
     flows = {}
 

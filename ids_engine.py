@@ -23,6 +23,17 @@ ICMP_BURST_THRESHOLD = 100   # ICMP echo requests
 
 
 def analyze_pcap(filename):
+    """Stream a PCAP/PCAPNG path and return traffic counts and rule alerts.
+
+    The report includes a UTC generation timestamp, packet and byte totals,
+    protocol counts, the five most frequent IPv4 sources, and alert details.
+    A valid capture with no packets returns zero totals and empty collections.
+
+    Raises:
+        FileNotFoundError: The capture path does not exist.
+        ValueError: The capture format is unreadable, the file exceeds
+            MAX_PCAP_SIZE, or processing exceeds MAX_PACKETS.
+    """
 
     if Path(filename).stat().st_size > MAX_PCAP_SIZE:
         raise ValueError("PCAP exceeds the 50 MiB limit")
@@ -162,6 +173,16 @@ def analyze_pcap(filename):
 # Machine learning analysis
 
 def analyze_flow_csv(filename):
+    """Validate a flow CSV path or file-like object and return predictions.
+
+    The returned DataFrame preserves input columns and adds prediction,
+    attack_score, and classification columns using the existing model.
+
+    Raises:
+        FileNotFoundError: The CSV path or trained model is missing.
+        ValueError: The CSV is empty, has no records, cannot be parsed,
+            exceeds MAX_CSV_ROWS, or fails model feature validation.
+    """
 
     try:
         data = pd.read_csv(
