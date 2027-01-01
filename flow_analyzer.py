@@ -1,11 +1,18 @@
 """Summarize unidirectional TCP/UDP flows (5-tuples) in a capture."""
 
 import argparse
+from itertools import islice
 
 from scapy.all import PcapReader, IP, TCP, UDP
 
 
 def extract_flows(filename):
+    """Count packets and captured bytes for each directional IPv4 flow.
+
+    Keys are (source IP, destination IP, source port, destination port,
+    protocol) in first-seen order. Only TCP and UDP packets contribute.
+    A valid capture with no matching packets returns an empty dictionary.
+    """
 
     flows = {}
 
@@ -65,7 +72,7 @@ def main():
 
     print("\nFirst 5 flows:")
 
-    for flow, data in list(flows.items())[:5]:
+    for flow, data in islice(flows.items(), 5):
         print("Flow:", flow)
         print("Packets:", data["packets"])
         print("Bytes:", data["bytes"])
