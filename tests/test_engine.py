@@ -178,7 +178,7 @@ class TestPcapValidation(unittest.TestCase):
 
         path.write_text("this is not a capture file")
 
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "PCAP or PCAPNG"):
             analyze_pcap(path)
 
         # The rejected file must not stay open (on Windows an open
@@ -192,7 +192,7 @@ class TestPcapValidation(unittest.TestCase):
 
         path.write_bytes(b"")
 
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "empty"):
             analyze_pcap(path)
 
     def test_file_size_limit(self):
@@ -214,7 +214,7 @@ class TestPcapValidation(unittest.TestCase):
 
         with patch.object(ids_engine, "MAX_PACKETS", 10):
 
-            with self.assertRaisesRegex(ValueError, "limit"):
+            with self.assertRaisesRegex(ValueError, "limit of 10 packets"):
                 analyze_pcap(path)
 
 

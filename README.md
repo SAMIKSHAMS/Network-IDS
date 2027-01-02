@@ -209,6 +209,12 @@ python benchmark.py captures/test.pcap --output my_benchmark.json
 Each tool analyzes `captures/test.pcap` when no path is given. Without
 `--output`, `benchmark.py` overwrites `results/benchmark_results.json`.
 
+On success, `detector.py` prints packet and alert totals to standard output
+and confirms that it saved the JSON report. The summary omits addresses
+and file paths. The report defaults to `report.json` in the working directory.
+Both the report and the output of `analyzer.py` can include source IP
+addresses. Review them before sharing.
+
 ### Training the ML model (optional)
 
 Trained models are not stored in the repository. To create one:

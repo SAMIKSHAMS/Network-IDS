@@ -29,9 +29,9 @@ def main():
     with open(args.output, "w") as file:
         json.dump(report, file, indent=4)
 
-    print("Total packets:", report["total_packets"])
-    print("Total alerts:", report["total_alerts"])
-    print("Report saved to", args.output)
+    print(f"Analysis complete: {report['total_packets']:,} packets, "
+          f"{report['total_alerts']:,} alerts.")
+    print("JSON report saved.")
 
 
 if __name__ == "__main__":
