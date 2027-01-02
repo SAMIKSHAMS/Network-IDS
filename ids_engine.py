@@ -45,9 +45,10 @@ def analyze_pcap(filename):
 
         try:
             reader = PcapReader(handle)
-        except Scapy_Exception as error:
+        except Scapy_Exception:
             raise ValueError(
-                f"Not a readable PCAP or PCAPNG capture ({error})"
+                "Cannot read the capture header. Check that the file is "
+                "a valid PCAP or PCAPNG capture and is not empty."
             ) from None
 
         with reader as packets:
@@ -57,7 +58,10 @@ def analyze_pcap(filename):
                 total_packets += 1
 
                 if total_packets > MAX_PACKETS:
-                    raise ValueError("Packet processing limit exceeded")
+                    raise ValueError(
+                        f"Capture exceeds the limit of {MAX_PACKETS:,} packets. "
+                        "Split the capture into smaller files and try again."
+                    )
 
                 total_bytes += len(packet)
 
